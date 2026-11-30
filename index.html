@@ -18,8 +18,8 @@ select,input,textarea{background:var(--bg);border:1px solid var(--line);border-r
 button{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
 button:hover{border-color:var(--acc)}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.wrap{display:grid;grid-template-columns:270px 1fr;gap:18px;padding:18px;max-width:1150px;margin:auto}
-@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;padding:18px;max-width:1150px;margin:auto}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)}}
 nav .grp{font-weight:600;margin:14px 0 4px;color:var(--mut);font-size:13px}
 nav button{display:block;width:100%;text-align:start;margin-bottom:5px;border-radius:6px}
 nav button.on{background:var(--acc2);border-color:var(--acc)}
@@ -38,6 +38,19 @@ pre{direction:ltr;text-align:left;background:var(--code);color:var(--codeink);bo
 a.dlb{background:var(--acc);color:#fff;border-radius:6px;padding:5px 14px;text-decoration:none}a.dlb:hover{opacity:.9}
 .grpbox{margin-bottom:10px}.grpbox>summary{cursor:pointer;color:var(--mut);padding:6px 2px;font-size:13px;list-style:none}.grpbox>summary::-webkit-details-marker{display:none}.grpbox>summary:before{content:'▸ ';color:var(--acc)}.grpbox[open]>summary:before{content:'▾ '}.grpbox .step{margin-inline-start:6px}
 .gal{display:flex;flex-direction:column;gap:12px;margin-top:8px}.gal figure{margin:0}.gal img{max-width:100%;border:1px solid var(--line);border-radius:6px;display:block}.gal figcaption{font-size:12px;color:var(--mut);margin-top:4px}
+
+img{max-width:100%;height:auto}.row>*{min-width:0}
+@media(max-width:800px){
+header{padding:10px 12px}h1{font-size:16px;flex:1 1 100%}header button{flex:1}
+.wrap{padding:10px;gap:12px}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav .grp,nav .bar{flex:0 0 100%;margin:6px 0 0}nav button{width:auto;flex:1 1 calc(50% - 6px);margin:0}
+.vars{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.step{padding:10px}.top{gap:8px}.tag{display:inline-block;margin-inline-start:0;margin-top:2px}
+pre{font-size:12px;padding:8px 10px}
+.row{flex-direction:column;align-items:stretch}.row button,.row a.dlb{width:100%;text-align:center;padding:9px 12px}
+}
+@media(pointer:coarse){button,select,input:not([type=checkbox]),a.dlb{min-height:42px}.top input[type=checkbox]{width:22px;height:22px}}
+main,.step,.top>div{min-width:0}.step p,.step b{overflow-wrap:anywhere}pre{max-width:100%}
 </style>
 </head>
 <body>
