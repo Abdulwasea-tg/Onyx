@@ -43,9 +43,9 @@ a.dlb{background:var(--acc);color:#fff;border-radius:6px;padding:5px 14px;text-d
 <body>
 <header>
 <h1>دليل تنزيل نظام Onyx</h1>
-<select id="cl" aria-label="العميل"></select>
-<button id="add" class="p">عميل جديد</button>
-<button id="del">حذف العميل</button>
+
+
+<button id="del">إعادة ضبط التقدم</button>
 </header>
 <div class="wrap">
 <nav id="nav" aria-label="المراحل"></nav>
@@ -59,7 +59,7 @@ const R=String.raw;
 const S=(k,t,d,code,u,b,grp,xdir,xpat)=>({k,t,d,code,u,b,grp,xdir,xpat});
 const TYPES={dl:'تنزيل',mv:'نقل / نسخ',ed:'تعديل ملف',cmd:'تشغيل أمر',man:'يدوي',chk:'تحقق'};
 // عدّل الخطوات هنا: كل خطوة (النوع، العنوان، الوصف، الكود). المتغيرات بصيغة {{اسم}}
-const VARS=[['client','اسم العميل',''],['ip','IP الجهاز',''],['host','اسم الجهاز',''],['user_name','اسم المستخدم',''],['sid','SERVICE_NAME','ORCL'],['home','ORACLE_HOME',R`D:\App\{{user_name}}\product\db_home_1`],['port','المنفذ','1521'],['src','مجلد الملفات',R`D:\tools`]];
+const VARS=[['ip','IP الجهاز',''],['host','اسم الجهاز',''],['user_name','اسم المستخدم',''],['sid','SERVICE_NAME','ORCL'],['home','ORACLE_HOME',R`D:\App\{{user_name}}\product\12.1.0\db_home_1`],['port','المنفذ','1521'],['src','مجلد الملفات',R`D:\tools`]];
 const DEVBAT=R`@echo off
 powershell -NoProfile -Command "$ip=(Get-NetIPConfiguration | ?{$_.IPv4DefaultGateway} | select -First 1).IPv4Address.IPAddress; ($ip+'|'+$env:COMPUTERNAME+'|'+$env:USERNAME) | Set-Clipboard"
 echo Copied to clipboard. Go back to the checklist and click Paste.
@@ -76,16 +76,16 @@ function allInOneBat(v){
  const dest=fill(v.src,v);
  let b=`@echo off\r\nsetlocal\r\nset "DEST=${dest}"\r\nset "RAR=C:\\Program Files\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" set "RAR=C:\\Program Files (x86)\\WinRAR\\WinRAR.exe"\r\nif not exist "%DEST%" mkdir "%DEST%"\r\necho === Downloading files to %DEST% ===\r\n`;
  DL_ITEMS.forEach(([name,url])=>{b+=`echo - ${name}\r\ncurl -L -o "%DEST%\\${name}" "${url}"\r\n`});
- b+=`echo === Extracting archives ===\r\nif not exist "%RAR%" (\r\n  echo WinRAR not found, skipping extraction. Please extract manually.\r\n  goto :end\r\n)\r\nfor %%f in ("%DEST%\\*.rar") do (\r\n  echo - %%~nxf\r\n  "%RAR%" x -y -ibck "%%f" "%DEST%\\%%~nf\\"\r\n)\r\n:end\r\necho Done.\r\npause\r\n`;
+ b+=`echo === Extracting archives ===\r\nif not exist "%RAR%" (\r\n  echo WinRAR not found, skipping extraction. Please extract manually.\r\n  goto :end\r\n)\r\npushd "%DEST%"\r\nfor %%f in ("%DEST%\\*.rar") do (\r\n  echo - %%~nxf\r\n  "%RAR%" x -y -ibck "%%f"\r\n)\r\npopd\r\n:end\r\necho Done.\r\npause\r\n`;
  return b;
 }
 function extractOnlyBat(v){
  const dest=fill(v.src,v);
- return `@echo off\r\nsetlocal\r\nset "DEST=${dest}"\r\nset "RAR=C:\\Program Files\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" set "RAR=C:\\Program Files (x86)\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" (\r\n  echo WinRAR not found at the default paths. Please install WinRAR or extract manually.\r\n  pause\r\n  goto :eof\r\n)\r\nif not exist "%DEST%" (\r\n  echo Folder not found: %DEST%\r\n  pause\r\n  goto :eof\r\n)\r\necho === Extracting archives in %DEST% ===\r\nfor %%f in ("%DEST%\\*.rar") do (\r\n  echo - %%~nxf\r\n  "%RAR%" x -y -ibck "%%f" "%DEST%\\%%~nf\\"\r\n)\r\necho Done.\r\npause\r\n`;
+ return `@echo off\r\nsetlocal\r\nset "DEST=${dest}"\r\nset "RAR=C:\\Program Files\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" set "RAR=C:\\Program Files (x86)\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" (\r\n  echo WinRAR not found at the default paths. Please install WinRAR or extract manually.\r\n  pause\r\n  goto :eof\r\n)\r\nif not exist "%DEST%" (\r\n  echo Folder not found: %DEST%\r\n  pause\r\n  goto :eof\r\n)\r\necho === Extracting archives in %DEST% ===\r\npushd "%DEST%"\r\nfor %%f in ("%DEST%\\*.rar") do (\r\n  echo - %%~nxf\r\n  "%RAR%" x -y -ibck "%%f"\r\n)\r\npopd\r\necho Done.\r\npause\r\n`;
 }
 function extractNamedBat(v,dirTpl,pattern){
  const dir=fill(dirTpl,v);
- return `@echo off\r\nsetlocal\r\nset "DIR=${dir}"\r\nset "RAR=C:\\Program Files\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" set "RAR=C:\\Program Files (x86)\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" (\r\n  echo WinRAR not found. Please install WinRAR or extract manually.\r\n  pause\r\n  goto :eof\r\n)\r\nif not exist "%DIR%" (\r\n  echo Folder not found: %DIR%\r\n  pause\r\n  goto :eof\r\n)\r\npushd "%DIR%"\r\nset "FOUND=0"\r\nfor %%f in ("${pattern}") do (\r\n  set "FOUND=1"\r\n  echo - %%~nxf\r\n  "%RAR%" x -y "%%f" ".\\"\r\n)\r\nif "%FOUND%"=="0" echo No matching file found: ${pattern}\r\npopd\r\necho Done.\r\npause\r\n`;
+ return `@echo off\r\nsetlocal\r\nset "DIR=${dir}"\r\nset "RAR=C:\\Program Files\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" set "RAR=C:\\Program Files (x86)\\WinRAR\\WinRAR.exe"\r\nif not exist "%RAR%" (\r\n  echo WinRAR not found. Please install WinRAR or extract manually.\r\n  pause\r\n  goto :eof\r\n)\r\nif not exist "%DIR%" (\r\n  echo Folder not found: %DIR%\r\n  pause\r\n  goto :eof\r\n)\r\npushd "%DIR%"\r\nset "FOUND=0"\r\nfor %%f in ("${pattern}") do (\r\n  set "FOUND=1"\r\n  echo - %%~nxf\r\n  "%RAR%" x -y "%%f"\r\n)\r\nif "%FOUND%"=="0" echo No matching file found: ${pattern}\r\npopd\r\necho Done.\r\npause\r\n`;
 }
 function b64EncodeUtf16LE(str){let bin='';for(let i=0;i<str.length;i++){const code=str.charCodeAt(i);bin+=String.fromCharCode(code&0xFF,(code>>8)&0xFF)}return btoa(bin)}
 function appendCodeBat(path,text){
@@ -110,7 +110,7 @@ pause`),
  S('dl','نزّل ملفات YS_ERP','YS_ERPV8.1_Full_26012026.rar (Dropbox).','','https://www.dropbox.com/scl/fi/y5nntd5obz3wsfmwnilsd/YS_ERPV8.1_Full_26012026.rar?rlkey=g1flg04nfg9kfv5dhf7iklxwu&e=1&dl=1','','links'),
  S('dl','نزّل OnexProClient (ORANT)','OnyxClientPro-1.5-No-PowerShell.rar (Dropbox).','','https://www.dropbox.com/scl/fi/w5uagkhxaws7x4nagz5t9/OnyxClientPro-1.5-No-PowerShell.rar?rlkey=ze4h8r2d50vs5csq5exfdp0ag&dl=1','','links'),
  S('dl','نزّل Apex','UltimateApex19.1_Setup.rar (Dropbox).','','https://www.dropbox.com/scl/fi/7an1pngxkpfwru1glz4sl/UltimateApex19.1_Setup.rar?rlkey=kne8689rqueenrt6rkyb706mz&dl=1','','links'),
- S('man','فك ضغط الملفات','فك ملفات rar كل واحد في مجلد خاص داخل {{src}}. يمكنك فك الضغط يدوياً، أو الضغط على الزر لتنزيل سكربت يفك ضغط كل ملفات {{src}} تلقائياً بواسطة WinRAR.','','','EXTRACTONLY'),
+ S('man','فك ضغط الملفات','فك ملفات rar مباشرة داخل {{src}} (Extract Here) بدون إنشاء مجلد باسم الملف المضغوط. يمكنك فك الضغط يدوياً، أو الضغط على الزر لتنزيل سكربت يفك ضغط كل ملفات {{src}} تلقائياً بواسطة WinRAR.','','','EXTRACTONLY'),
  S('man','استخراج ملف database','داخل مجلد Oracle12.1 يوجد ملف مضغوط باسم database. اضغط الزر لتنزيل سكربت يستخرجه هناك مباشرة (Extract Here)، فيصير setup.exe في {{src}}\\Oracle12.1\\database\\setup.exe.','','','EXTRACTNAMED','',R`{{src}}\Oracle12.1`,'database.*'),
  S('man','استخراج ملف Oracle 12c Batch','داخل نفس المجلد يوجد ملف مضغوط باسم "Oracle 12c Batch". اضغط الزر لاستخراجه هناك مباشرة.','','','EXTRACTNAMED','',R`{{src}}\Oracle12.1`,'Oracle 12c Batch.*'),
  S('man','استخراج ملف الباتش (23179016)','داخل Oracle 12c Batch\\Fix_Oracle_12C_Issue يوجد ملف الباتش p23179016_121020_MSWIN-x86-64. اضغط الزر لاستخراجه فيصير مجلد الباتش 23179016 جاهزاً.','','','EXTRACTNAMED','',R`{{src}}\Oracle12.1\Oracle 12c Batch\Fix_Oracle_12C_Issue`,'p23179016_121020_MSWIN-x86-64.*'),
@@ -143,12 +143,12 @@ SQLNET.ALLOWED_LOGON_VERSION_SERVER = 8`,'','','',R`{{home}}\network\admin\sqlne
 lsnrctl start`),
  S('chk','اختبر الاتصال','يجب أن ترى OK.',R`tnsping Yemensoft`)]},
 {id:'b3',g:'2) تركيب الأوراكل وإعداده',t:'2.3 OPatch',steps:[
- S('mv','انسخ مجلد الباتش','انسخ ملف الباتش إلى مجلد مؤقت.',R`xcopy "{{src}}\opatch" "{{home}}\patch_tmp" /E /I`),
+ S('mv','انسخ ملفات الباتش (23179016)','انسخ الملفات المستخرجة من خطوة «استخراج ملف الباتش» (مجلد 23179016) إلى مجلد Opatch داخل {{home}}.',R`xcopy "{{src}}\Oracle12.1\Oracle 12c Batch\Fix_Oracle_12C_Issue\23179016" "{{home}}\Opatch" /E /I /Y`),
  S('cmd','أوقف الخدمات','',R`lsnrctl stop
 net stop OracleService{{sid}}`),
- S('cmd','طبّق الباتش','',R`cd /d {{home}}\patch_tmp
-{{home}}\OPatch\opatch apply`),
- S('chk','تحقق من الباتش','',R`{{home}}\OPatch\opatch lsinventory`),
+ S('cmd','طبّق الباتش','',R`cd /d "{{home}}\Opatch"
+{{home}}\Opatch\opatch apply`),
+ S('chk','تحقق من الباتش','',R`{{home}}\Opatch\opatch lsinventory`),
  S('cmd','شغّل الخدمات','',R`net start OracleService{{sid}}
 lsnrctl start`)]},
 {id:'b4',g:'2) تركيب الأوراكل وإعداده',t:'2.4 تثبيت TOAD',steps:[
@@ -162,15 +162,13 @@ lsnrctl start`)]},
 let DB={};let cur=null;let sec='a';
 try{DB=JSON.parse(localStorage.getItem('onyx_db')||'{}');cur=localStorage.getItem('onyx_cur')}catch(e){}
 const save=()=>{try{localStorage.setItem('onyx_db',JSON.stringify(DB));localStorage.setItem('onyx_cur',cur||'')}catch(e){}};
-Object.values(DB).forEach(c=>{c.v=c.v||{};VARS.forEach(([k,l,d])=>{if(c.v[k]===undefined)c.v[k]=d});if(/Setup/.test(c.v.src))c.v.src=R`D:\tools`;if(/^D:\\(oracle|App)\\product/.test(c.v.home)||/db_home$/.test(c.v.home))c.v.home=R`D:\App\{{user_name}}\product\db_home_1`});save();
+Object.values(DB).forEach(c=>{c.v=c.v||{};VARS.forEach(([k,l,d])=>{if(c.v[k]===undefined)c.v[k]=d});if(/Setup/.test(c.v.src))c.v.src=R`D:\tools`;if(/^D:\\(oracle|App)\\product/.test(c.v.home)||/db_home$/.test(c.v.home)||/\\product\\db_home_1$/.test(c.v.home))c.v.home=R`D:\App\{{user_name}}\product\12.1.0\db_home_1`});save();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function fill(s,v){for(let i=0;i<3;i++)s=s.replace(/\{\{(\w+)\}\}/g,(m,k)=>v[k]||m);return s}
 const stepId=(s,i)=>s.id+i;
 function render(){
  const names=Object.keys(DB);
- $('cl').innerHTML=names.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('');
- if(!cur||!DB[cur]){$('vars').innerHTML='';$('nav').innerHTML='';$('main').innerHTML='<p class="msg">لا يوجد عملاء بعد. اضغط «عميل جديد» للبدء.</p>';return}
  const c=DB[cur];
  $('vars').innerHTML=VARS.map(([k,l])=>`<div><label>${l}</label><input data-v="${k}" value="${esc(c.v[k]||'')}"></div>`).join('')+DEVUI;
  let last='',h='';let all=0,alld=0;
@@ -180,7 +178,7 @@ function render(){
  $('nav').innerHTML=`<div class="grp">التقدم الكلي: ${alld}/${all}</div><div class="bar" style="margin-bottom:8px"><i style="width:${alld/all*100}%"></i></div>`+h;
  const s=SECTIONS.find(x=>x.id===sec);
  const stepHTML=(x,i)=>{const id=stepId(s,i),dn=!!c.d[id];
-  return `<div class="step ${dn?'done':''}"><div class="top"><input type="checkbox" data-d="${id}" ${dn?'checked':''} aria-label="تم"><div style="flex:1"><b>${esc(x.t)}</b><span class="tag">${TYPES[x.k]}</span>${x.d?`<p>${esc(fill(x.d,c.v))}</p>`:''}${x.code?`<pre>${esc(fill(x.code,c.v))}</pre><div class="row"><button data-c="${i}">نسخ الكود</button></div>`:''}${x.b==='GALLERY'?`<details class="grpbox"><summary>عرض صور التثبيت (10) — اضغط لإظهارها</summary><div class="gal">${ORACLE_INSTALL_IMGS.map((im,gi)=>`<figure><img loading="lazy" src="${im}" alt="خطوة ${gi+1}"><figcaption>خطوة ${gi+1} من 10</figcaption></figure>`).join('')}</div></details>`:x.b==='ALLINONE'?`<div class="row" style="margin-bottom:8px"><button class="p" data-all="${i}">تنزيل سكربت all-in-one.bat</button></div>`:x.b==='EXTRACTONLY'?`<div class="row" style="margin-bottom:8px"><button class="p" data-ext="${i}">تنزيل سكربت فك الضغط</button></div>`:x.b==='EXTRACTNAMED'?`<div class="row" style="margin-bottom:8px"><button class="p" data-xn="${i}">تنزيل سكربت الاستخراج</button></div>`:x.b==='OPENFILE'?`<div class="row" style="margin-bottom:8px"><button class="p" data-of="${i}">تنزيل سكربت فتح الملف</button></div>`:x.b==='TNSNAMES_OFFLINE'?'':x.b?`<div class="row" style="margin-bottom:8px"><button class="p" data-b="${i}">إنشاء المجلد</button></div>`:''}${x.b==='TNSNAMES_OFFLINE'?`<div class="row" style="margin:6px 0"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" data-offline ${c.v.offline?'checked':''}> إضافة نقطة أوفلاين (فرع آخر)</label></div><div style="${c.v.offline?'':'display:none'}"><input type="text" data-servername placeholder="اسم السيرفر" value="${esc(c.v.server_name||'')}" style="width:100%;margin-bottom:6px;direction:ltr;text-align:left"><pre>${esc(fill(R`Yemensoft_brn =
+  return `<div class="step ${dn?'done':''}"><div class="top"><input type="checkbox" data-d="${id}" ${dn?'checked':''} aria-label="تم"><div style="flex:1"><b>${esc(x.t)}</b><span class="tag">${TYPES[x.k]}</span>${x.d?`<p>${esc(fill(x.d,c.v))}</p>`:''}${x.code?`<pre>${esc(fill(x.code,c.v))}</pre><div class="row"><button data-c="${i}">نسخ الكود</button>${['mv','cmd','chk'].includes(x.k)?`<button class="p" data-run="${i}">تنزيل سكربت التنفيذ</button>`:''}</div>`:''}${x.b==='GALLERY'?`<details class="grpbox"><summary>عرض صور التثبيت (10) — اضغط لإظهارها</summary><div class="gal">${ORACLE_INSTALL_IMGS.map((im,gi)=>`<figure><img loading="lazy" src="${im}" alt="خطوة ${gi+1}"><figcaption>خطوة ${gi+1} من 10</figcaption></figure>`).join('')}</div></details>`:x.b==='ALLINONE'?`<div class="row" style="margin-bottom:8px"><button class="p" data-all="${i}">تنزيل سكربت all-in-one.bat</button></div>`:x.b==='EXTRACTONLY'?`<div class="row" style="margin-bottom:8px"><button class="p" data-ext="${i}">تنزيل سكربت فك الضغط</button></div>`:x.b==='EXTRACTNAMED'?`<div class="row" style="margin-bottom:8px"><button class="p" data-xn="${i}">تنزيل سكربت الاستخراج</button></div>`:x.b==='OPENFILE'?`<div class="row" style="margin-bottom:8px"><button class="p" data-of="${i}">تنزيل سكربت فتح الملف</button></div>`:x.b==='TNSNAMES_OFFLINE'?'':x.b?`<div class="row" style="margin-bottom:8px"><button class="p" data-b="${i}">إنشاء المجلد</button></div>`:''}${x.b==='TNSNAMES_OFFLINE'?`<div class="row" style="margin:6px 0"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" data-offline ${c.v.offline?'checked':''}> إضافة نقطة أوفلاين (فرع آخر)</label></div><div style="${c.v.offline?'':'display:none'}"><input type="text" data-servername placeholder="اسم السيرفر" value="${esc(c.v.server_name||'')}" style="width:100%;margin-bottom:6px;direction:ltr;text-align:left"><pre>${esc(fill(R`Yemensoft_brn =
   (DESCRIPTION =
     (ADDRESS = (PROTOCOL = TCP)(HOST = {{server_name}})(PORT = {{port}}))
     (CONNECT_DATA =
@@ -203,7 +201,7 @@ document.addEventListener('change',e=>{const t=e.target,c=DB[cur];if(!c)return;
  else if(t.dataset.d){c.d[t.dataset.d]=t.checked;save();render()}
  else if(t.dataset.n){c.n[t.dataset.n]=t.value;save()}
  else if(t.dataset.v){c.v[t.dataset.v]=t.value.trim();save();render()}
- else if(t.id==='cl'){cur=t.value;save();render()}});
+ });
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.s){sec=t.dataset.s;render()}
  if(t.dataset.dev==='1'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([DEVBAT.replace(/\n/g,'\r\n')],{type:'application/octet-stream'}));a.download='device-info.bat';document.body.appendChild(a);a.click();a.remove()}
@@ -212,6 +210,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(!navigator.clipboard||!navigator.clipboard.readText){bad();return}
   navigator.clipboard.readText().then(x=>{const p=x.trim().split('|');if(p.length<3||!p[0]){bad();return}
    c.v.ip=p[0].trim();c.v.host=p[1].trim();c.v.user_name=p[2].trim();save();render()},bad)}
+ if(t.dataset.run!==undefined){const st=SECTIONS.find(x=>x.id===sec).steps[+t.dataset.run];
+  let lines=fill(st.code,DB[cur].v).split('\n').map(l=>/opatch/i.test(l)&&!/^\s*(cd|xcopy)\b/i.test(l)?'call '+l:l);
+  let txt='@echo off\r\n';
+  if(st.k==='cmd')txt+='net session >nul 2>&1 || (echo Please run this file as Administrator. & pause & exit /b)\r\n';
+  txt+=lines.join('\r\n')+'\r\necho.\r\necho Done.\r\npause\r\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/octet-stream'}));a.download='run-step.bat';document.body.appendChild(a);a.click();a.remove()}
  if(t.dataset.af!==undefined){const st=SECTIONS.find(x=>x.id===sec).steps[+t.dataset.af];const v=DB[cur].v;
   let text=fill(st.code,v);
   if(st.b==='TNSNAMES_OFFLINE'&&v.offline&&v.server_name){text+='\n\n'+fill(R`Yemensoft_brn =
@@ -244,9 +248,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.c!==undefined){const s=SECTIONS.find(x=>x.id===sec);const txt=fill(s.steps[+t.dataset.c].code,DB[cur].v);
   const ok=()=>{t.textContent='تم النسخ';setTimeout(()=>t.textContent='نسخ الكود',1200)};
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,()=>{});else ok()}});
-$('add').onclick=()=>{const n=(prompt('اسم العميل الجديد')||'').trim();if(!n||DB[n])return;
- const v={};VARS.forEach(([k,l,d])=>v[k]=d);v.client=n;DB[n]={v,d:{},n:{}};cur=n;sec='a';save();render()};
-$('del').onclick=()=>{if(cur&&confirm('حذف العميل «'+cur+'» وكل تقدمه؟')){delete DB[cur];cur=Object.keys(DB)[0]||null;save();render()}};
+const mk=()=>{const v={};VARS.forEach(([k,l,d])=>v[k]=d);DB.main={v,d:{},n:{}};cur='main';save()};
+if(!DB.main){const f=Object.keys(DB)[0];if(f)DB.main=DB[f];else mk()}cur='main';save();
+$('del').onclick=()=>{if(confirm('مسح كل علامات التقدم والملاحظات والقيم المدخلة؟')){mk();render()}};
 render();
 </script>
 </body>
