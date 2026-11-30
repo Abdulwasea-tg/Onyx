@@ -51,6 +51,11 @@ pre{font-size:12px;padding:8px 10px}
 }
 @media(pointer:coarse){button,select,input:not([type=checkbox]),a.dlb{min-height:42px}.top input[type=checkbox]{width:22px;height:22px}}
 main,.step,.top>div{min-width:0}.step p,.step b{overflow-wrap:anywhere}pre{max-width:100%}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(760px,calc(100% - 24px));max-height:85vh;padding:16px 20px;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.hh{display:flex;align-items:center;justify-content:space-between;gap:10px}.hh h2{margin:0}
+dialog h3{font-size:15px;margin:14px 0 4px}dialog li{margin-bottom:6px}dialog code{direction:ltr;unicode-bidi:isolate;background:var(--bg);padding:0 5px;border-radius:4px}
+dialog details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0}dialog summary{cursor:pointer;font-weight:600}dialog p{margin:6px 0}
 </style>
 </head>
 <body>
@@ -58,8 +63,84 @@ main,.step,.top>div{min-width:0}.step p,.step b{overflow-wrap:anywhere}pre{max-w
 <h1>دليل تنزيل نظام Onyx</h1>
 
 
+<button id="helpbtn" class="p">كيفية استخدام الأداة</button>
 <button id="del">إعادة ضبط التقدم</button>
 </header>
+<dialog id="help" aria-labelledby="ht">
+<div class="hh"><h2 id="ht">كيفية استخدام الأداة</h2><button id="hclose" aria-label="إغلاق">✕</button></div>
+
+<h3>ما هي هذه الأداة؟</h3>
+<p>هي دليل تفاعلي (Checklist ذكي) لتنزيل نظام Onyx عند كل عميل جديد. تجمع في صفحة واحدة كل مراحل التنزيل: تنزيل الملفات، تركيب الأوراكل وإعداده (التثبيت، ملفات الإعداد، OPatch، TOAD)، ثم تثبيت ORANT. تعرض الخطوات بالترتيب، وتجهّز لك الأوامر والمسارات بقيم الجهاز نفسه، وتنزّل لك سكربتات جاهزة تنفذ الخطوة بنقرتين بدل الكتابة اليدوية.</p>
+
+<h3>لماذا هي مهمة؟</h3>
+<ul>
+<li><b>توحيد طريقة العمل:</b> كل عميل يُنزَّل بنفس الخطوات والمسارات، فلا يعتمد الأمر على الذاكرة أو على شخص بعينه.</li>
+<li><b>توفير الوقت:</b> التنزيل وفك الضغط ونسخ الباتش وإضافة الإعدادات تتم بسكربتات جاهزة.</li>
+<li><b>متابعة التقدم:</b> تعرف أين وصلت وما المتبقي، وتسجّل ملاحظاتك على كل خطوة.</li>
+<li><b>تسهيل التدريب والتسليم:</b> يستطيع موظف جديد تنفيذ التنزيل بالاعتماد على الدليل.</li>
+<li><b>سهلة النقل:</b> ملف واحد يعمل بدون إنترنت (عدا تنزيل الملفات نفسها).</li>
+</ul>
+
+<h3>طريقة العمل العامة</h3>
+<ol>
+<li><b>بيانات الجهاز:</b> في أعلى الصفحة اضغط «تنزيل ملف قراءة معلومات الجهاز» وشغّل <code>device-info.bat</code> على جهاز العميل، ثم اضغط «لصق المعلومات» فتُملأ خانات IP واسم الجهاز واسم المستخدم. يمكنك كتابتها يدوياً. بعدها تتحدث كل المسارات تلقائياً.</li>
+<li><b>المراحل:</b> من القائمة الجانبية (أو أزرار أعلى الصفحة على الجوال)، وتابع بالترتيب.</li>
+<li><b>أزرار الخطوة:</b> «نسخ الكود» ينسخ الأمر، و«تنزيل سكربت…» ينزّل ملف <code>.bat</code> تشغّله بنقرتين (بصلاحية المدير للأوامر)، و«فتح رابط التنزيل» لملف واحد.</li>
+<li>علّم الخطوة «تم» بعد نجاحها وسجّل ملاحظاتك. التقدم يُحفظ في المتصفح، واستخدم «إعادة ضبط التقدم» عند البدء على عميل جديد.</li>
+<li>الملفات المنزّلة تذهب إلى مجلد التنزيلات، وأسماء السكربتات تتكرر، فشغّل كل سكربت قبل تنزيل التالي.</li>
+</ol>
+
+<h3>شرح كل مرحلة وخطوة بالتفصيل</h3>
+
+<details><summary>1) تنزيل الملفات</summary>
+<p><b>أنشئ مجلد الملفات:</b> زر «إنشاء المجلد» ينزّل <code>create-folder.bat</code>، وعند تشغيله يُنشأ المجلد المكتوب في خانة «مجلد الملفات» (الافتراضي <code>D:\tools</code>). إن كان موجوداً لا يتغير شيء.</p>
+<p><b>تنزيل كل الملفات وفك ضغطها تلقائياً:</b> زر «تنزيل سكربت all-in-one.bat»؛ يحمّل الملفات الخمسة (Oracle 12.1 وTOAD وYS_ERP وORANT وApex) إلى مجلد الملفات، ثم يفك ضغط كل ملف rar مباشرة (Extract Here) بواسطة WinRAR. يحتاج اتصال إنترنت، وأمر <code>curl</code> (موجود في ويندوز 10/11)، وWinRAR مثبتاً. إن لم يجد WinRAR يتخطى الفك فقط.</p>
+<p><b>روابط التنزيل الفردية (قائمة مطوية):</b> بديل للسكربت الكامل إن أردت تنزيل ملف واحد: Oracle 12.1، TOAD 12، ملفات YS_ERP، OnyxClientPro (ORANT)، Apex. تضغط «فتح رابط التنزيل» لكل ملف.</p>
+<p><b>فك ضغط الملفات:</b> للحالة التي نزّلت فيها الملفات يدوياً؛ زر «تنزيل سكربت فك الضغط» ينزّل <code>extract-only.bat</code> يفك كل ملفات rar داخل مجلد الملفات مباشرة بدون إنشاء مجلد جديد.</p>
+<p><b>استخراج ملف database:</b> داخل <code>Oracle12.1</code> ملف مضغوط باسم database؛ الزر ينزّل سكربتاً يستخرجه في مكانه، فيظهر <code>Oracle12.1\database\setup.exe</code>.</p>
+<p><b>استخراج ملف Oracle 12c Batch:</b> نفس الفكرة للملف المضغوط الثاني داخل <code>Oracle12.1</code>، وينتج منه مجلد فيه <code>Fix_Oracle_12C_Issue</code>.</p>
+<p><b>استخراج ملف الباتش (23179016):</b> داخل <code>Fix_Oracle_12C_Issue</code> يوجد الملف <code>p23179016_121020_MSWIN-x86-64</code>؛ يستخرجه الزر فيظهر مجلد <code>23179016</code> الذي فيه ملفات الباتش.</p>
+<p><b>تحقق من اكتمال الملفات:</b> قارن أحجام الملفات مع الأصل وتأكد أن مجلدات database وOracle 12c Batch و23179016 موجودة وأن فك الضغط تم بلا أخطاء.</p>
+</details>
+
+<details><summary>2.1) تثبيت الأوراكل</summary>
+<p><b>شغّل المثبّت:</b> زر «تنزيل سكربت فتح الملف» ينزّل <code>open-setup.bat</code> يفتح <code>Oracle12.1\database\setup.exe</code>. يتحقق أولاً أن الملف موجود. ويفضّل تشغيل المثبّت كمسؤول.</p>
+<p><b>صور تثبيت الأوراكل:</b> قائمة منسدلة فيها عشر صور بالترتيب، عليها إشارات وشرح بالعربي لكل شاشة في معالج التثبيت. افتحها وتابع معها حتى النهاية.</p>
+<p><b>أنشئ قاعدة البيانات:</b> خطوة يدوية من داخل المثبّت؛ اسم القاعدة (SERVICE_NAME) كما في الخانة، وسجّل كلمات المرور في مكان آمن.</p>
+<p><b>تحقق من الخدمة:</b> يعرض أمر <code>sc query</code> حالة خدمة الأوراكل؛ يجب أن تكون RUNNING. تستطيع تنفيذه بزر «تنزيل سكربت التنفيذ».</p>
+</details>
+
+<details><summary>2.2) الإعدادات (tnsnames / sqlnet / listener)</summary>
+<p>الملفات الثلاثة في المسار <code>{ORACLE_HOME}\network\admin</code>. تحت كل خطوة زر «تنزيل سكربت الإضافة التلقائية للملف» يضيف الكود في آخر الملف دون حذف ما فيه، فلا تشغّله مرتين وإلا تكرر الكود.</p>
+<p><b>tnsnames.ora:</b> يضيف خدمة <code>Yemensoft</code> باسم الجهاز والمنفذ 1521 و<code>SERVICE_NAME = orcl</code>. وإن كانت النقطة أوفلاين فعّل مربع «إضافة نقطة أوفلاين» واكتب اسم السيرفر، فيُضاف معها <code>Yemensoft_brn</code>.</p>
+<p><b>sqlnet.ora:</b> ثلاثة أسطر: <code>SQLNET.AUTHENTICATION_SERVICES= (NTS)</code> وسطرا <code>ALLOWED_LOGON_VERSION</code> للعميل والسيرفر بقيمة 8.</p>
+<p><b>listener.ora:</b> المستمع <code>LISTENER</code> بعنوان TCP (اسم الجهاز والمنفذ) وعنوان IPC بالمفتاح <code>EXTPROC1521</code>.</p>
+<p><b>أعد تشغيل المستمع:</b> إيقاف ثم تشغيل <code>lsnrctl</code> ليقرأ الإعدادات الجديدة (شغّل السكربت كمسؤول).</p>
+<p><b>اختبر الاتصال:</b> أمر <code>tnsping Yemensoft</code> يجب أن ينتهي بكلمة OK.</p>
+</details>
+
+<details><summary>2.3) OPatch</summary>
+<p><b>انسخ ملفات الباتش:</b> ينسخ محتوى مجلد <code>23179016</code> إلى مجلد <code>Opatch</code> داخل ORACLE_HOME، ويستبدل الملفات المتشابهة بلا سؤال.</p>
+<p><b>أوقف الخدمات:</b> يوقف المستمع وخدمة قاعدة البيانات قبل التطبيق (يتطلب صلاحية المدير).</p>
+<p><b>طبّق الباتش:</b> يدخل مجلد <code>Opatch</code> ويشغّل <code>opatch apply</code>؛ قد يطلب منك تأكيدات أثناء التنفيذ.</p>
+<p><b>تحقق من الباتش:</b> أمر <code>opatch lsinventory</code> يعرض الباتشات المطبقة، ويجب أن يظهر فيها الباتش.</p>
+<p><b>شغّل الخدمات:</b> يشغّل خدمة القاعدة والمستمع من جديد.</p>
+<p>لكل خطوة هنا زر «تنزيل سكربت التنفيذ»، ونفّذها بالترتيب وانتظر انتهاء كل واحدة قبل التالية.</p>
+</details>
+
+<details><summary>2.4) تثبيت TOAD</summary>
+<p><b>ثبّت TOAD:</b> خطوة يدوية؛ شغّل المثبّت من مجلد TOAD المستخرج وأدخل الترخيص.</p>
+<p><b>اختبر الاتصال من TOAD:</b> افتح TOAD واتصل بالقاعدة باسم الخدمة للتأكد أن الاتصال يعمل.</p>
+</details>
+
+<details><summary>3) تثبيت ORANT</summary>
+<p>هذه المرحلة قوالب أولية قابلة للتعديل حسب طريقتكم الفعلية.</p>
+<p><b>انسخ ملفات ORANT:</b> ينسخ مجلد orant من مجلد الملفات إلى المكان المحدد في الأمر.</p>
+<p><b>عدّل إعدادات الاتصال:</b> أضف بيانات الاتصال بالقاعدة في إعدادات ORANT.</p>
+<p><b>افتح النظام وجرّب الدخول:</b> للتأكد أن النظام يعمل ويتصل بالقاعدة.</p>
+</details>
+</dialog>
+
 <div class="wrap">
 <nav id="nav" aria-label="المراحل"></nav>
 <main>
@@ -264,6 +345,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 const mk=()=>{const v={};VARS.forEach(([k,l,d])=>v[k]=d);DB.main={v,d:{},n:{}};cur='main';save()};
 if(!DB.main){const f=Object.keys(DB)[0];if(f)DB.main=DB[f];else mk()}cur='main';save();
 $('del').onclick=()=>{if(confirm('مسح كل علامات التقدم والملاحظات والقيم المدخلة؟')){mk();render()}};
+$('helpbtn').onclick=()=>$('help').showModal();
+$('hclose').onclick=()=>$('help').close();
+$('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').close()});
 render();
 </script>
 </body>
